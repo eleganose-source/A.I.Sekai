@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>A.I.Sekai — 0.04 (BEM Pass)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=Cinzel:wght@400;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    /* =====================================================
+       A.I.Sekai 0.04 — BEM CSS (no legacy classes)
+       Blocks: app, card, section, btn, layout, grid,
+               badge, text, accordion, stats, creator, interlude,
+               combat, bar, zones (reserved for next pass)
+       ===================================================== */
+    :root{
+      --parchment: #f4ecd8;
+      --ink: #2b2621;
+      --ink-muted: #3b2f2f;
+      --gold: #b08d57;
+      --shadow: rgba(0,0,0,0.2);
+      --accent: #b56a3c;
+      --blue: #3b6fa8;
+      --red: #9b3b3b;
+      --violet: #7a5ea8;
+      --green: #2f6f44;
+    }
+    *{ box-sizing:border-box; }
+    html, body{ height:100%; margin:0; }
+    body{
+      min-height:100vh;
+      display:flex; align-items:center; justify-content:center;
+      background: radial-gradient(1200px 800px at 50% 40%, #fff8e8 0%, var(--parchment) 55%, #e9dec3 100%);
+      color: var(--ink);
+      font-family: "IM Fell English", serif;
+      padding:24px;
+      overflow-y: auto;
+      scrollbar-gutter: stable both-edges;
+    }
+
+    /* App shell */
+    .app__shell{
+      width:min(1100px,96vw);
+      background: linear-gradient(180deg, #fff8ee, var(--parchment));
+      border:2px solid var(--gold);
+      border-radius:14px;
+      box-shadow: 0 10px 30px var(--shadow), inset 0 0 40px rgba(176,141,87,0.15);
+      padding: clamp(16px, 4vw, 32px);
+    }
+    .app__title{
+      font-family:"Uncial Antiqua", cursive; text-align:center;
+      font-size: clamp(48px, 10vw, 96px);
+      letter-spacing:2px; text-shadow: 0 2px 0 #fff, 0 4px 12px rgba(0,0,0,.15);
+      margin: 8px 0 12px 0;
+    }
+    .app__subtitle{ font-family:"Cinzel", serif; text-align:center; color:var(--ink-muted); margin:0 0 18px; }
+
+    /* Card */
+    .card{ border-radius:12px; border:2px solid var(--gold); box-shadow: 0 4px 14px var(--shadow), inset 0 0 18px rgba(255,255,255,.4); }
+    .card--parchment{ background:#f8f1e1; padding:16px 18px; }
+
+    /* Section */
+    .section__title{ font-family:"Cinzel", serif; font-weight:700; font-size:22px; margin:6px 0 10px; }
+
+    /* Buttons */
+    .btn{ display:inline-block; cursor:pointer; user-select:none;
+      background:#f8f1e1; border:2px solid var(--gold); border-radius:10px;
+      padding:12px 18px; font-family:"Cinzel", serif; font-size:18px; color:var(--ink);
+      box-shadow: 0 4px 12px var(--shadow), inset 0 0 10px rgba(255,255,255,.5);
+      transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease, opacity 120ms ease;
+    }
+    .btn[disabled]{ opacity:.6; pointer-events:none; }
+    .btn:hover{ transform: translateY(-1px); box-shadow: 0 6px 16px var(--shadow); background:#fff6df; }
+    .btn:active{ transform: translateY(1px); box-shadow: 0 3px 10px var(--shadow) inset; background:#f2e7cb; }
+    .btn--mini{ font-size:14px; padding:8px 10px; }
+
+    /* Layout & grids */
+    .layout__stack{ display:grid; gap:14px; }
+    .grid{ display:grid; gap:12px; }
+    .grid--2{ grid-template-columns: repeat(2,1fr); }
+    .grid--3{ grid-template-columns: repeat(3,1fr); }
+    .grid--4{ grid-template-columns: repeat(4,1fr); }
+
+    /* Text & badges */
+    .text--muted{ color: #665b4a; font-style: italic; }
+    .text--mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace; }
+    .badge-list{ display:flex; gap:8px; flex-wrap:wrap; }
+    .badge{ border:1px solid var(--gold); border-radius:999px; padding:2px 8px; font-family:"Cinzel", serif; font-size:12px;
+      background:#fff3cf; box-shadow: inset 0 0 6px rgba(255,255,255,.6); }
+
+    /* Accordion */
+    .accordion{ border:1px solid #e0cfaa; border-radius:10px; background:#fffdf5; padding:8px 10px; }
+    .accordion__summary{ cursor:pointer; font-family:"Cinzel", serif; font-size:18px; }
+    .accordion[open]{ box-shadow: 0 2px 10px var(--shadow) inset; }
+
+    /* Ability card rows */
+    .ability{ display:flex; align-items:center; gap:10px; padding:10px; border:1px solid #e0cfaa; border-radius:10px; background:#fffdf5; }
+    .ability input{ transform: scale(1.2); }
+
+    /* Stat block */
+    .stats__row{ display:flex; justify-content:space-between; align-items:center;
+      padding:8px 10px; background:#fff9ee; border:1px solid #e0cfaa; border-radius:8px; font-size:16px; }
+
+    /* Footer actions */
+    .actions__footer{ display:flex; justify-content:center; margin-top:16px; gap:12px; flex-wrap:wrap; }
+
+    /* Interlude */
+    .interlude__pre{ white-space:pre-wrap; margin:0; font-size:18px; }
+  </style>
+</head>
+<body>
+  <div class="app__shell layout__stack">
+
+    <!-- Title & Prologue -->
+    <div class="app__title">A.I.Sekai</div>
+    <div class="app__subtitle">An Isekai Experiment by a Questionable Omniscience</div>
+
+    <div class="card card--parchment" id="prologue">
+      <div class="section__title">Prologue</div>
+      <pre class="interlude__pre">On a day like any other, Truck-Kun has come for you.
+
+Fortunately, you didn't croak.
+
+Unfortunately, your disembodied soul, floating who knows where, has been drafted into an experiment from a random omniscient being too interested in Isekai for its own good.
+
+It gives you an offer - help it with an 'alpha', clear the prototype dungeon for some new world of its own design, and it'll undo your terrible tragic demise.
+
+What's more? You'll get to work alongside allies. And so long as one of you clears it, all of you can go home.
+
+Good luck, try not to die!</pre>
+    </div>
+
+    <!-- Character Creator -->
+    <div class="card card--parchment layout__stack" id="cc">
+      <div class="section__title">Character Creator</div>
+
+      <details open id="cc-origin" class="accordion">
+        <summary class="accordion__summary">Step 1 — Origin</summary>
+        <div class="layout__stack" style="margin-top:10px;">
+          <div class="grid grid--2">
+            <div class="layout__stack">
+              <label for="origin">Origin</label>
+              <select id="origin"></select>
+            </div>
+            <div class="layout__stack">
+              <div class="section__title" style="margin:0;">Talents</div>
+              <div id="origin-talents" class="badge-list"></div>
+            </div>
+          </div>
+          <div id="origin-desc" class="text--muted"></div>
+        </div>
+      </details>
+
+      <details id="cc-vessel" class="accordion">
+        <summary class="accordion__summary">Step 2 — Vessel</summary>
+        <div class="layout__stack" style="margin-top:10px;">
+          <div class="grid grid--2">
+            <div class="layout__stack">
+              <label for="species">Species</label>
+              <select id="species"></select>
+              <div id="species-flavor" class="text--muted"></div>
+            </div>
+            <div class="layout__stack">
+              <label for="gender">Gender</label>
+              <select id="gender"></select>
+              <div id="gender-note" class="text--muted"></div>
+            </div>
+          </div>
+
+          <div class="grid grid--2">
+            <div class="layout__stack">
+              <label for="class">Class</label>
+              <select id="class"></select>
+              <div id="class-desc" class="text--muted"></div>
+            </div>
+            <div class="layout__stack">
+              <label for="alignment">Alignment</label>
+              <select id="alignment"></select>
+              <div id="alignment-desc" class="text--muted"></div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details id="cc-traits" class="accordion">
+        <summary class="accordion__summary">Step 3 — Traits (Choose 3)</summary>
+        <div class="layout__stack" style="margin-top:10px;">
+          <div id="traits-list" class="grid grid--3"></div>
+          <div class="text--muted" id="traits-hint">Choose exactly 3 traits.</div>
+        </div>
+      </details>
+
+      <details id="cc-abilities" class="accordion">
+        <summary class="accordion__summary">Step 4 — Abilities (Choose 2)</summary>
+        <div class="layout__stack" style="margin-top:10px;">
+          <div id="ability-pool" class="grid grid--2"></div>
+          <div class="text--muted" id="ability-hint">Choose exactly 2 abilities.</div>
+        </div>
+      </details>
+
+      <details id="cc-summary" class="accordion">
+        <summary class="accordion__summary">Step 5 — Summary</summary>
+        <div class="layout__stack" style="margin-top:10px;">
+          <div class="section__title">Vessel</div>
+          <div id="vessel-summary" class="badge-list"></div>
+
+          <div class="section__title">Pools (Base 300 + Trait bonuses)</div>
+          <div class="grid grid--3">
+            <div class="stats__row"><span>Health</span><span><span id="pool-health">100</span> <span id="badge-health"></span></span></div>
+            <div class="stats__row"><span>Mana</span><span><span id="pool-mana">100</span> <span id="badge-mana"></span></span></div>
+            <div class="stats__row"><span>Stamina</span><span><span id="pool-stamina">100</span> <span id="badge-stamina"></span></span></div>
+          </div>
+
+          <div class="section__title">Stats (Base 160 + Trait bonuses)</div>
+          <div id="stats" class="grid grid--2"></div>
+
+          <div class="section__title">Chosen Traits</div>
+          <div id="chosen-traits" class="badge-list"></div>
+
+          <div class="section__title">Chosen Abilities</div>
+          <div id="chosen-abilities" class="badge-list"></div>
+        </div>
+      </details>
+
+      <div class="actions__footer">
+        <button id="confirm-btn" class="btn" disabled>Confirm Character</button>
+      </div>
+    </div>
+
+    <!-- Loading/Interlude -->
+    <div id="interlude" class="card card--parchment text--mono" style="display:none;">
+      <div class="section__title">Isekai Navigator</div>
+      <pre class="interlude__pre">Isekai Navigator... start up...
+
+Greetings, Core Soul. Your new body is being processed. Thank you for your patience in the interim. 
+
+
+[Loading, Loading, Loading]</pre>
+      <div class="actions__footer">
+        <button class="btn" id="continue-to-tutorial">Continue</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+  // ============ Module: UI helpers ============
+  const UI = {
+    qs: (sel, root=document)=> root.querySelector(sel),
+    qsa: (sel, root=document)=> Array.from(root.querySelectorAll(sel)),
+    setText(id, txt){ const el = this.qs('#'+id); if (el) el.textContent = txt; },
+    clear(el){ if (typeof el === 'string') { el = this.qs(el); } if (el) el.innerHTML=''; },
+    addBadge(container, text){
+      const b = document.createElement('span'); b.className = 'badge'; b.textContent = text;
+      (typeof container==='string' ? this.qs(container) : container).appendChild(b);
+    },
+    scrollTo(el){ (typeof el==='string' ? this.qs(el) : el).scrollIntoView({behavior:'smooth', block:'start'}); }
+  };
+
+  // ============ Module: Data (constants only) ============
+  const Data = (()=>{
+    const ORIGINS = {
+      "Unremarkable": {
+        desc: "You lived an ordinary, quiet life before fate quite literally ran you over. No exceptional talents, no great tragedies—just another face in the crowd. Yet, perhaps it is the ordinary that adapts best when thrust into the extraordinary.",
+        talentedPools: ["Mana"],
+        talentedStats: ["Will","Soul"]
+      },
+      "Prodigy": {
+        desc: "Gifted from a young age, your mind was a storm of insights. The new world offers a bigger canvas for your brilliance.",
+        talentedPools: ["Mana"],
+        talentedStats: ["Intelligence","Wisdom"]
+      },
+      "Soldier": {
+        desc: "Discipline, drills, and the drumbeat of battle. You know how to survive, and how to stand your ground.",
+        talentedPools: ["Stamina"],
+        talentedStats: ["Strength","Constitution"]
+      },
+      "Vagabond": {
+        desc: "You learned to live by your wits and your feet—quick hands, quicker exits, and an eye for opportunity.",
+        talentedPools: ["Stamina"],
+        talentedStats: ["Agility","Charisma"]
+      },
+      "Scholar": {
+        desc: "Stacks of books, ink-stained hands, and the quiet thrill of understanding. Magic is just another language to you.",
+        talentedPools: ["Mana"],
+        talentedStats: ["Wisdom","Soul"]
+      }
+    };
+
+    const SPECIES_FLAVOR = {
+      "Human":"Adaptable and resilient, humans thrive in any world they find themselves in.",
+      "Elf":"Graceful and wise, elves channel the ancient magic of their homeland.",
+      "Orc":"Powerful and fierce, orcs live for the thrill of battle.",
+      "Dwarf":"Stalwart and skilled craftsmen, dwarves stand unshaken even in chaos.",
+      "Fairy":"Small in stature but immense in magic, fairies flit through danger with ease."
+    };
+
+    const TRAIT_SETS = {
+      "Human":[
+        {name:"Versatile Learner", effects:{}, note:"+5% XP (placeholder)"},
+        {name:"Resilient", effects:{Constitution:5}},
+        {name:"Arcane Curious", effects:{Wisdom:5}},
+        {name:"Quick Reflexes", effects:{Agility:5}},
+        {name:"Persuasive", effects:{Charisma:5}},
+        {name:"Steady Mind", effects:{Will:5}},
+        {name:"Enduring Spirit", effects:{Soul:5}},
+        {name:"Well-Rounded", effects:{Strength:2,Agility:2,Constitution:2,Soul:2,Wisdom:2,Intelligence:2,Charisma:2,Will:2}},
+        {name:"Resourceful", effects:{Mana:+10,Stamina:+10}, pools:true}
+      ],
+      "Elf":[
+        {name:"Moon-Blessed", effects:{Wisdom:5}},
+        {name:"Leaf-Step", effects:{Agility:5}},
+        {name:"Brightmind", effects:{Intelligence:5}},
+        {name:"Fey Charm", effects:{Charisma:5}},
+        {name:"Grove-Guard", effects:{Constitution:5}},
+        {name:"Spirit-Touched", effects:{Soul:5}},
+        {name:"Patient Aim", effects:{Will:5}},
+        {name:"Arcane Reservoir", effects:{Mana:+20}, pools:true},
+        {name:"Silvan Endurance", effects:{Health:+10,Stamina:+10}, pools:true}
+      ],
+      "Dwarf":[
+        {name:"Stoneborn", effects:{Constitution:6}},
+        {name:"Forge-Sinew", effects:{Strength:5}},
+        {name:"Stubborn Will", effects:{Will:5}},
+        {name:"Runesmith", effects:{Intelligence:5}},
+        {name:"Deep Lung", effects:{Stamina:+20}, pools:true},
+        {name:"Old Wounds, New Scars", effects:{Health:+20}, pools:true},
+        {name:"Tunnel Stride", effects:{Agility:4}},
+        {name:"Clan Pride", effects:{Charisma:4}},
+        {name:"Stone Sense", effects:{Wisdom:4}}
+      ],
+      "Orc":[
+        {name:"Battle Fury", effects:{Strength:6}},
+        {name:"Thick Hide", effects:{Constitution:5}},
+        {name:"Iron Will", effects:{Will:5}},
+        {name:"War Drums", effects:{Stamina:+20}, pools:true},
+        {name:"Intimidating", effects:{Charisma:4}},
+        {name:"Hunter's Stride", effects:{Agility:5}},
+        {name:"Lore of Scars", effects:{Wisdom:3}},
+        {name:"Blood Vigor", effects:{Health:+20}, pools:true},
+        {name:"Savage Focus", effects:{Soul:4}}
+      ],
+      "Fairy":[
+        {name:"Pixie Flight", effects:{Agility:6}},
+        {name:"Glamour", effects:{Charisma:6}},
+        {name:"Trickster's Wit", effects:{Intelligence:5}},
+        {name:"Forest Kin", effects:{Wisdom:4,Soul:4}},
+        {name:"Spark of Mana", effects:{Mana:+20}, pools:true},
+        {name:"Silken Words", effects:{Charisma:3}},
+        {name:"Lithe", effects:{Constitution:3}},
+        {name:"Veil Walker", effects:{Will:4}},
+        {name:"Faelight", effects:{Health:+10,Stamina:+10}, pools:true}
+      ]
+    };
+
+    const SPECIES = {
+      "Human": {
+        gender: "Any",
+        pools: { Health:100, Mana:100, Stamina:100 },
+        stats: { Strength:20, Agility:20, Constitution:20, Soul:20, Wisdom:20, Intelligence:20, Charisma:20, Will:20 },
+        traits: TRAIT_SETS["Human"]
+      },
+      "Elf": {
+        gender: "Any",
+        pools: { Health:80, Mana:120, Stamina:100 },
+        stats: { Strength:15, Agility:25, Constitution:15, Soul:25, Wisdom:25, Intelligence:25, Charisma:15, Will:15 },
+        traits: TRAIT_SETS["Elf"]
+      },
+      "Dwarf": {
+        gender: "Any",
+        pools: { Health:120, Mana:80, Stamina:100 },
+        stats: { Strength:25, Agility:15, Constitution:25, Soul:15, Wisdom:20, Intelligence:20, Charisma:15, Will:25 },
+        traits: TRAIT_SETS["Dwarf"]
+      },
+      "Orc": {
+        gender: "Any",
+        pools: { Health:120, Mana:80, Stamina:100 },
+        stats: { Strength:30, Agility:20, Constitution:25, Soul:15, Wisdom:15, Intelligence:15, Charisma:10, Will:30 },
+        traits: TRAIT_SETS["Orc"]
+      },
+      "Fairy": {
+        gender: "Any",
+        pools: { Health:70, Mana:140, Stamina:90 },
+        stats: { Strength:10, Agility:30, Constitution:10, Soul:30, Wisdom:25, Intelligence:20, Charisma:15, Will:20 },
+        traits: TRAIT_SETS["Fairy"]
+      }
+    };
+
+    const CLASSES = {
+      "Warrior":"A master of arms, relying on strength and endurance.",
+      "Mage":"A wielder of arcane forces, bending mana to their will.",
+      "Rogue":"A cunning trickster, moving unseen and striking unexpectedly.",
+      "Cleric":"A healer and protector, drawing power from faith or higher beings.",
+      "Ranger":"An expert marksman, striking from afar with precision."
+    };
+
+    const ALIGNMENTS = {
+      "Lawful Good":"You uphold justice and honor above all.",
+      "Neutral Good":"You help others because it’s the right thing to do.",
+      "Chaotic Good":"Freedom matters most; you break rules for the greater good.",
+      "Lawful Neutral":"You value order and tradition over morality.",
+      "True Neutral":"Balance in all things is your guiding principle.",
+      "Chaotic Neutral":"Your whims guide you, for better or worse.",
+      "Lawful Evil":"You use structure and law to control and dominate.",
+      "Neutral Evil":"You pursue personal gain with little regard for others.",
+      "Chaotic Evil":"You sow chaos for your own benefit or amusement."
+    };
+
+    const ABILITY_POOL = [
+      {id:"power_strike", name:"Power Strike", blurb:"A decisive blow; simple, effective."},
+      {id:"arcane_bolt", name:"Arcane Bolt", blurb:"A focused dart of force."},
+      {id:"quick_step", name:"Quick Step", blurb:"A burst of movement; gain temporary Health."},
+      {id:"healing_touch", name:"Healing Touch", blurb:"Restore Health on the field."},
+      {id:"shield_wall", name:"Shield Wall", blurb:"Brace and gain temporary Health."},
+      {id:"fireball", name:"Fireball", blurb:"A classic sphere of ruin."}
+    ];
+
+    return { ORIGINS, SPECIES, TRAIT_SETS, SPECIES_FLAVOR, CLASSES, ALIGNMENTS, ABILITY_POOL };
+  })();
+
+  // ============ Module: Game State ============
+  const Game = (()=>{
+    const state = {
+      origin: "Unremarkable",
+      species: "Human",
+      gender: "Unspecified",
+      class: "Warrior",
+      alignment: "True Neutral",
+      talentedPools: [],
+      talentedStats: [],
+      traitsSelected: [],
+      abilities: []
+    };
+    return { state };
+  })();
+
+  // ============ Module: Character Creator ============
+  const CC = (()=>{
+
+    // ----- helpers -----
+    function addBadge(el, text){ UI.addBadge(el, text); }
+    function withTraitBonuses(base, isPools=false){
+      const spec = Data.SPECIES[Game.state.species];
+      const result = {...base};
+      Game.state.traitsSelected.forEach(name => {
+        const t = spec.traits.find(tt => tt.name===name);
+        if (!t) return;
+        Object.entries(t.effects||{}).forEach(([k,v]) => {
+          if (isPools && !t.pools) return;
+          if (!isPools && t.pools) return;
+          result[k] = (result[k]||0) + v;
+        });
+      });
+      return result;
+    }
+
+    // ----- Origin -----
+    function initOrigin(){
+      const sel = UI.qs('#origin');
+      sel.innerHTML = Object.keys(Data.ORIGINS).map(k => `<option value="${k}">${k}</option>`).join('');
+      sel.value = Game.state.origin;
+      sel.onchange = assignOrigin;
+      assignOrigin();
+    }
+    function assignOrigin(){
+      const sel = UI.qs('#origin').value;
+      Game.state.origin = sel;
+      const data = Data.ORIGINS[sel];
+      Game.state.talentedPools = [...data.talentedPools];
+      Game.state.talentedStats = [...data.talentedStats];
+      UI.setText('origin-desc', data.desc);
+      const wrap = UI.qs('#origin-talents'); UI.clear(wrap);
+      Game.state.talentedPools.forEach(p => addBadge(wrap, `Talented Pool: ${p}`));
+      Game.state.talentedStats.forEach(s => addBadge(wrap, `Talented Stat: ${s}`));
+      updateSummary(); updateConfirmEnabled();
+    }
+
+    // ----- Vessel -----
+    function initVessel(){
+      // Species
+      const speciesSel = UI.qs('#species');
+      speciesSel.innerHTML = Object.keys(Data.SPECIES).map(k => `<option value="${k}">${k}</option>`).join('');
+      speciesSel.value = Game.state.species;
+      speciesSel.onchange = onSpeciesChange;
+      onSpeciesChange();
+
+      // Class
+      const classSel = UI.qs('#class');
+      classSel.innerHTML = Object.keys(Data.CLASSES).map(k => `<option value="${k}">${k}</option>`).join('');
+      classSel.value = Game.state.class;
+      UI.setText('class-desc', Data.CLASSES[classSel.value]);
+      classSel.onchange = ()=>{ Game.state.class = classSel.value; UI.setText('class-desc', Data.CLASSES[classSel.value]); updateVesselSummary(); updateConfirmEnabled(); };
+
+      // Alignment
+      const alignSel = UI.qs('#alignment');
+      alignSel.innerHTML = Object.keys(Data.ALIGNMENTS).map(k => `<option value="${k}">${k}</option>`).join('');
+      alignSel.value = Game.state.alignment;
+      UI.setText('alignment-desc', Data.ALIGNMENTS[alignSel.value]);
+      alignSel.onchange = ()=>{ Game.state.alignment = alignSel.value; UI.setText('alignment-desc', Data.ALIGNMENTS[alignSel.value]); updateVesselSummary(); updateConfirmEnabled(); };
+    }
+    function onSpeciesChange(){
+      const sel = UI.qs('#species').value;
+      Game.state.species = sel;
+      Game.state.traitsSelected = []; // reset traits when species changes
+      renderTraits();
+
+      const genderSel = UI.qs('#gender');
+      const spec = Data.SPECIES[sel];
+      let options = ["Male","Female","Agender"];
+      if (spec.gender && spec.gender !== "Any"){ options = [spec.gender]; }
+      genderSel.innerHTML = options.map(g=>`<option value="${g}">${g}</option>`).join('');
+      genderSel.value = options[0];
+      Game.state.gender = genderSel.value;
+      genderSel.onchange = ()=> { Game.state.gender = genderSel.value; updateVesselSummary(); updateConfirmEnabled(); };
+
+      UI.setText('gender-note', (spec.gender && spec.gender !== "Any") ? `This species is locked to: ${spec.gender}.` : "");
+      UI.setText('species-flavor', Data.SPECIES_FLAVOR[sel] || "");
+
+      updateSummary();
+      updateVesselSummary();
+      updateConfirmEnabled();
+    }
+
+    function updateVesselSummary(){
+      const wrap = UI.qs('#vessel-summary'); UI.clear(wrap);
+      ["Species","Gender","Class","Alignment"].forEach(k=>{
+        const val = (k==="Species")? Game.state.species :
+                    (k==="Gender")? Game.state.gender :
+                    (k==="Class")? Game.state.class :
+                    Game.state.alignment;
+        addBadge(wrap, `${k}: ${val||"—"}`);
+      });
+    }
+
+    // ----- Traits -----
+    function renderTraits(){
+      const list = UI.qs('#traits-list'); UI.clear(list);
+      const spec = Data.SPECIES[Game.state.species];
+      spec.traits.forEach((t, idx) => {
+        const card = document.createElement('label');
+        card.className = "ability"; // visually same style row
+        card.style.cursor = "pointer";
+        const id = `trait_${idx}`;
+        card.innerHTML = `<div style="display:flex; gap:10px; align-items:flex-start;">
+            <input id="${id}" type="checkbox" style="transform:scale(1.2); margin-top:4px;">
+            <div>
+              <div class="section__title" style="font-size:18px; margin:0 0 6px;">${t.name}</div>
+              <div class="text--muted">${t.note||""}</div>
+            </div>
+          </div>`;
+        const input = card.querySelector('input');
+        input.onchange = ()=> toggleTrait(t.name, input);
+        list.appendChild(card);
+      });
+      UI.setText('traits-hint', "Choose exactly 3 traits.");
+      renderChosenTraits();
+    }
+    function toggleTrait(name, input){
+      const i = Game.state.traitsSelected.indexOf(name);
+      if (input.checked){
+        if (Game.state.traitsSelected.length >= 3){
+          input.checked = false;
+          UI.setText('traits-hint', "You can only choose 3 traits.");
+          return;
+        }
+        Game.state.traitsSelected.push(name);
+      } else {
+        if (i>=0) Game.state.traitsSelected.splice(i,1);
+      }
+      renderChosenTraits();
+      updateSummary();
+      updateConfirmEnabled();
+    }
+    function renderChosenTraits(){
+      const wrap = UI.qs('#chosen-traits'); UI.clear(wrap);
+      Game.state.traitsSelected.forEach(n => addBadge(wrap, n));
+    }
+
+    // ----- Abilities -----
+    function renderAbilities(){
+      const pool = UI.qs('#ability-pool'); UI.clear(pool);
+      Game.state.abilities = [];
+      Data.ABILITY_POOL.forEach(ab => {
+        const row = document.createElement('label');
+        row.className = "ability";
+        row.innerHTML = `<input type="checkbox" value="${ab.id}">
+                         <div><div class="section__title" style="font-size:18px; margin:0;">${ab.name}</div>
+                         <div class="text--muted">${ab.blurb}</div></div>`;
+        const input = row.querySelector('input');
+        input.onchange = ()=> toggleAbility(input, ab);
+        pool.appendChild(row);
+      });
+      updateConfirmEnabled();
+    }
+    function toggleAbility(input, ab){
+      if (input.checked){
+        if (Game.state.abilities.length >= 2){
+          input.checked = false;
+          UI.setText('ability-hint', "You can only choose 2 abilities.");
+          return;
+        }
+        Game.state.abilities.push(ab.id);
+      } else {
+        Game.state.abilities = Game.state.abilities.filter(x => x !== ab.id);
+      }
+      updateSummary();
+      updateConfirmEnabled();
+    }
+
+    // ----- Summary -----
+    function updateSummary(){
+      const spec = Data.SPECIES[Game.state.species];
+      const pools = withTraitBonuses(spec.pools, true);
+      const stats = withTraitBonuses(spec.stats, false);
+      UI.setText("pool-health", pools.Health);
+      UI.setText("pool-mana", pools.Mana);
+      UI.setText("pool-stamina", pools.Stamina);
+
+      ["health","mana","stamina"].forEach(id => {
+        const key = id.charAt(0).toUpperCase() + id.slice(1);
+        const badgeSlot = UI.qs("#badge-"+id); if (badgeSlot) badgeSlot.innerHTML = Game.state.talentedPools.includes(key) ? `<span class="badge">Talented</span>` : "";
+      });
+
+      const statsDisplay = UI.qs("#stats"); UI.clear(statsDisplay);
+      Object.keys(spec.stats).forEach(stat => {
+        const row = document.createElement("div");
+        row.className = "stats__row";
+        const val = stats[stat];
+        const badge = Game.state.talentedStats.includes(stat) ? `<span class="badge">Talented</span>` : "";
+        row.innerHTML = `<span>${stat}</span><span>${val} ${badge}</span>`;
+        statsDisplay.appendChild(row);
+      });
+
+      const chosenAb = UI.qs('#chosen-abilities'); UI.clear(chosenAb);
+      Game.state.abilities.forEach(id => {
+        const ab = Data.ABILITY_POOL.find(a => a.id === id);
+        if (ab) UI.addBadge(chosenAb, ab.name);
+      });
+    }
+
+    // ----- Confirm gating -----
+    function updateConfirmEnabled(){
+      const okAbilities = Game.state.abilities.length === 2;
+      const okTraits = Game.state.traitsSelected.length === 3;
+      const okOrigin = !!Game.state.origin;
+      const okSpecies = !!Game.state.species;
+      const okGender = !!Game.state.gender;
+      const okClass = !!Game.state.class;
+      const okAlign = !!Game.state.alignment;
+      const confirmed = okAbilities && okTraits && okOrigin && okSpecies && okGender && okClass && okAlign;
+      UI.qs('#confirm-btn').toggleAttribute('disabled', !confirmed);
+    }
+
+    // ----- Exports -----
+    function init(){
+      initOrigin();
+      initVessel();
+      renderTraits();
+      renderAbilities();
+      updateSummary();
+      updateConfirmEnabled();
+      UI.qs('#confirm-btn').onclick = ()=> Flow.showLoading();
+    }
+
+    return { init, withTraitBonuses };
+  })();
+
+  // ============ Module: Flow (screen changes & hooks) ============
+  const Flow = (()=>{
+    function showLoading(){
+      UI.qs('#interlude').style.display = 'block';
+      UI.scrollTo('#interlude');
+    }
+    function gotoTutorial(){
+      if (typeof window.startTutorialFight === 'function') {
+        window.startTutorialFight({ Game, Data, UI, CC });
+      } else {
+        alert("Hook: This would start the Tutorial Fight.\\nExpose a global `startTutorialFight()` to integrate Combat.");
+      }
+    }
+    function init(){
+      UI.qs('#continue-to-tutorial').onclick = gotoTutorial;
+    }
+    return { showLoading, gotoTutorial, init };
+  })();
+
+  // ============ Boot ============
+  (function boot(){
+    CC.init();
+    Flow.init();
+  })();
+  </script>
+
+  <!-- ========= Module: Combat (BEM) ========= -->
+  <script>
+  (function(){
+    /* Styles dedicated to combat block (BEM) */
+    if (!document.getElementById('combat-bem-styles')) {
+      const css = `
+      .combat{ display:grid; grid-template-columns: 2fr 1.4fr; gap:14px; }
+      .combat__bars{ display:grid; gap:8px; }
+      .bar{ height:18px; border:1px solid var(--gold); background:#fffdf5; border-radius:999px; overflow:hidden; }
+      .bar > span{ display:block; height:100%; background: linear-gradient(90deg, #c89b53, #e6c88b); }
+      .bar--mana > span{ background: linear-gradient(90deg, #7db2ff, #8ec2ff); }
+      .bar--stamina > span{ background: linear-gradient(90deg, #7fbf86, #a1d3aa); }
+      .combat__readout{ display:flex; justify-content:space-between; font-family:"Cinzel", serif; font-size:14px; }
+      .combat__menu{ display:grid; grid-template-columns: repeat(3,1fr); gap:10px; }
+      .combat__log{ background:#fffdf5; border:1px solid var(--gold); border-radius:10px; padding:10px; max-height:220px; overflow:auto; font-size:14px; }
+      .combat__kicker{ text-align:center; }
+      .panel{ border:1px dashed #c8a877; padding:8px; border-radius:10px; background:#fffdf5; }
+      `;
+      const tag = document.createElement('style');
+      tag.id = 'combat-bem-styles'; tag.textContent = css; document.head.appendChild(tag);
+    }
+
+    const pct = (v, max)=> Math.max(0, Math.min(100, Math.round((v/max)*100)));
+    const DMG = { Weak:.5, Small:.75, Normal:1.0, Moderate:1.25, High:1.5, Extreme:2.0 };
+
+    const INVENTORY = [
+      {id:"heal_tonic",  name:"Healing Tonic (+25 HP)"},
+      {id:"mana_potion", name:"Mana Potion (+25 MP)"},
+      {id:"stamina_snack", name:"Stamina Snack (+25 SP)"}
+    ];
+    const ABILITY_POOL_EXT = [
+      {id:"power_strike", name:"Power Strike", type:"physical", mult:1.25, cost:{stamina:10}},
+      {id:"arcane_bolt", name:"Arcane Bolt", type:"magical", mult:1.25, cost:{mana:14}},
+      {id:"quick_step", name:"Quick Step", type:"buff", effect:"tempHP_agility", cost:{stamina:6}},
+      {id:"healing_touch", name:"Healing Touch", type:"heal", amount:25, cost:{mana:14}},
+      {id:"shield_wall", name:"Shield Wall", type:"buff", effect:"tempHP_constitution", cost:{stamina:6}},
+      {id:"fireball", name:"Fireball", type:"magical", mult:2.0, cost:{mana:22}}
+    ];
+
+    function mountUI(UI){
+      const shell = UI.qs('.app__shell');
+      let root = document.getElementById('tutorial-fight');
+      if (root) root.remove();
+      root = document.createElement('div');
+      root.id = 'tutorial-fight';
+      root.className = 'card card--parchment';
+      root.style.display = 'none';
+      root.innerHTML = `
+        <div class="section__title">Combat Tutorial — Training Dummy</div>
+        <div class="combat">
+          <div class="layout__stack">
+            <div class="card card--parchment">
+              <div class="grid grid--2">
+                <div>
+                  <div class="section__title" style="margin:0 0 8px;">You (Core Soul)</div>
+                  <div class="combat__bars">
+                    <div class="combat__readout"><span>Health</span><span id="hpLabel">—</span></div>
+                    <div class="bar"><span id="hpBar" style="width:100%"></span></div>
+                    <div class="combat__readout"><span>Mana</span><span id="mpLabel">—</span></div>
+                    <div class="bar bar--mana"><span id="mpBar" style="width:100%"></span></div>
+                    <div class="combat__readout"><span>Stamina</span><span id="spLabel">—</span></div>
+                    <div class="bar bar--stamina"><span id="spBar" style="width:100%"></span></div>
+                  </div>
+                  <div class="text--muted" id="tempHPNote" style="margin-top:8px;"></div>
+                  <div class="text--muted" id="effectsNote"></div>
+                </div>
+                <div>
+                  <div class="section__title" style="margin:0 0 8px;">Training Dummy</div>
+                  <div class="combat__bars">
+                    <div class="combat__readout"><span>Health</span><span id="enemyHpLabel">—</span></div>
+                    <div class="bar"><span id="enemyHpBar" style="width:100%"></span></div>
+                  </div>
+                  <div class="text--muted" style="margin-top:8px;" id="enemyNote">Sturdy, inert, and patient. A perfect target.</div>
+                </div>
+              </div>
+            </div>
+            <div class="card card--parchment">
+              <div class="section__title" style="margin:0 0 6px;">Combat Log</div>
+              <div class="combat__log" id="combat-log"></div>
+            </div>
+          </div>
+
+          <div class="card card--parchment layout__stack">
+            <div class="section__title" style="margin:0;">Actions</div>
+            <div class="combat__menu">
+              <button class="btn btn--mini" id="a-attack">Attack</button>
+              <button class="btn btn--mini" id="a-evade">Evade</button>
+              <button class="btn btn--mini" id="a-block">Block</button>
+              <button class="btn btn--mini" id="a-strat">Strategize</button>
+              <button class="btn btn--mini" id="a-rogue">Roguery</button>
+              <button class="btn btn--mini" id="a-blast">Blast</button>
+              <button class="btn btn--mini" id="a-abilities">Abilities</button>
+              <button class="btn btn--mini" id="a-items">Items</button>
+              <button class="btn btn--mini" id="a-talk">Talk</button>
+            </div>
+
+            <div id="abilities-panel" class="panel" style="display:none;">
+              <div class="text--muted">Your Abilities</div>
+              <div id="abilities-buttons" class="layout__stack" style="margin-top:6px;"></div>
+            </div>
+            <div id="items-panel" class="panel" style="display:none;">
+              <div class="text--muted">Items</div>
+              <div id="items-buttons" class="layout__stack" style="margin-top:6px;"></div>
+            </div>
+            <div id="strat-panel" class="panel" style="display:none;">
+              <div class="text--muted">Strategize (choose a stat to buff for 3 turns)</div>
+              <div id="strat-buttons" class="layout__stack" style="margin-top:6px;">
+                <button class="btn btn--mini" data-stat="Strength">Inspire Strength</button>
+                <button class="btn btn--mini" data-stat="Intelligence">Sharpen Wits</button>
+                <button class="btn btn--mini" data-stat="Will">Calm Focus</button>
+              </div>
+            </div>
+            <div id="talk-panel" class="panel" style="display:none;">
+              <div class="text--muted">Talk (uses Will + Charisma)</div>
+              <div id="talk-buttons" class="layout__stack" style="margin-top:6px;">
+                <button class="btn btn--mini" data-talk="encourage">Encourage Self</button>
+                <button class="btn btn--mini" data-talk="distract">Distract Opponent</button>
+                <button class="btn btn--mini" data-talk="truce">Negotiate Truce</button>
+              </div>
+            </div>
+
+            <div id="ability-hints" class="text--muted"></div>
+            <div id="post-victory" class="combat__kicker" style="display:none;">
+              <div class="section__title" style="margin:8px 0;">Tutorial Complete</div>
+              <div class="btn" id="continue-after-victory">Continue</div>
+            </div>
+          </div>
+        </div>`;
+      shell.appendChild(root);
+      return root;
+    }
+
+    function makeState() {
+      return {
+        turn: 1,
+        effects: [],
+        player: { hp:0,maxHp:0, mp:0,maxMp:0, sp:0,maxSp:0, tempHP:0, baseStats:{}, stats:{} },
+        enemy:  { name:"Training Dummy", hp:200, maxHp:200, debuffMult:1.0 }
+      };
+    }
+
+    function togglePanel(id){
+      ["abilities-panel","items-panel","strat-panel","talk-panel"].forEach(pid=>{
+        const el = document.getElementById(pid);
+        if (!el) return;
+        el.style.display = (pid===id && el.style.display!=="block") ? "block" : "none";
+      });
+    }
+
+    function bindUI(S, ctx){
+      const {UI, Game, Data} = ctx;
+      UI.qs('#a-attack').onclick = ()=> doAttack(S, ctx);
+      UI.qs('#a-evade').onclick  = ()=> doEvade(S, ctx);
+      UI.qs('#a-block').onclick  = ()=> doBlock(S, ctx);
+      UI.qs('#a-strat').onclick  = ()=> togglePanel('strat-panel');
+      UI.qs('#a-rogue').onclick  = ()=> doRoguery(S, ctx);
+      UI.qs('#a-blast').onclick  = ()=> doBlast(S, ctx);
+      UI.qs('#a-abilities').onclick = ()=> togglePanel('abilities-panel');
+      UI.qs('#a-items').onclick = ()=> togglePanel('items-panel');
+      UI.qs('#a-talk').onclick = ()=> togglePanel('talk-panel');
+
+      UI.qs('#strat-buttons').onclick = (e)=>{
+        const btn = e.target.closest('button[data-stat]'); if (!btn) return;
+        doStrategize(S, ctx, btn.getAttribute('data-stat'));
+      };
+      UI.qs('#talk-buttons').onclick = (e)=>{
+        const btn = e.target.closest('button[data-talk]'); if (!btn) return;
+        const k = btn.getAttribute('data-talk');
+        if (k==='encourage') doTalkEncourage(S, ctx);
+        else if (k==='distract') doTalkDistract(S, ctx);
+        else if (k==='truce') doTalkTruce(S, ctx);
+      };
+
+      // Abilities
+      const abilWrap = UI.qs('#abilities-buttons'); abilWrap.innerHTML = "";
+      Game.state.abilities.forEach(id=>{
+        const ab = ABILITY_POOL_EXT.find(a=>a.id===id);
+        if(!ab) return;
+        const b = document.createElement('button');
+        b.className = "btn btn--mini";
+        b.textContent = `${ab.name}`;
+        b.onclick = ()=> useAbility(S, ctx, ab);
+        abilWrap.appendChild(b);
+      });
+      UI.setText('ability-hints', Game.state.abilities.length
+        ? ("Abilities available: " + Game.state.abilities.map(id=>ABILITY_POOL_EXT.find(a=>a.id===id)?.name).join(", "))
+        : "");
+
+      // Items
+      const itemsWrap = UI.qs('#items-buttons'); itemsWrap.innerHTML = "";
+      INVENTORY.forEach(it=>{
+        const b = document.createElement('button');
+        b.className = "btn btn--mini";
+        b.textContent = it.name;
+        b.onclick = ()=> useItem(S, ctx, it.id);
+        itemsWrap.appendChild(b);
+      });
+
+      // Continue
+      UI.qs('#continue-after-victory').onclick = ()=>{
+        if (typeof window.showZones === 'function') window.showZones();
+        else alert('Hook: Next screen (Zones) — implement window.showZones() to continue.');
+      };
+    }
+
+    function updateBars(S){
+      const P=S.player, E=S.enemy;
+      document.getElementById('hpLabel').textContent = `${P.hp + (P.tempHP>0?` (+${P.tempHP})`:"")}/${P.maxHp}`;
+      document.getElementById('mpLabel').textContent = `${P.mp}/${P.maxMp}`;
+      document.getElementById('spLabel').textContent = `${P.sp}/${P.maxSp}`;
+      document.getElementById('hpBar').style.width = pct(P.hp, P.maxHp) + '%';
+      document.getElementById('mpBar').style.width = pct(P.mp, P.maxMp) + '%';
+      document.getElementById('spBar').style.width = pct(P.sp, P.maxSp) + '%';
+      document.getElementById('tempHPNote').textContent = P.tempHP>0 ? `Temporary Health active: +${P.tempHP}` : "";
+      document.getElementById('enemyHpLabel').textContent = `${E.hp}/${E.maxHp}`;
+      document.getElementById('enemyHpBar').style.width = pct(E.hp, E.maxHp) + '%';
+      document.getElementById('post-victory').style.display = (E.hp<=0) ? 'block':'none';
+    }
+    function logMsg(S, msg){
+      const el = document.getElementById('combat-log');
+      const row = document.createElement('div');
+      row.textContent = `[Turn ${S.turn}] ${msg}`;
+      el.appendChild(row); el.scrollTop = el.scrollHeight;
+    }
+    function noteEffects(S){
+      const el = document.getElementById('effectsNote');
+      if (!S.effects.length){ el.textContent = ""; return; }
+      el.textContent = "Effects: " + S.effects.map(e=>`${e.label} (${e.turns}t)`).join(", ");
+    }
+    function spend(S, what, n){
+      const k = what.toLowerCase();
+      if (n<=0) return true;
+      if (k==='mana'){ if (S.player.mp < n){ logMsg(S,"Not enough Mana."); return false; } S.player.mp -= n; return true; }
+      if (k==='stamina'){ if (S.player.sp < n){ logMsg(S,"Not enough Stamina."); return false; } S.player.sp -= n; return true; }
+      return true;
+    }
+    function addTempHP(S, amount, label){
+      S.player.tempHP += amount;
+      S.effects.push({target:'player', kind:'tempHP', value:amount, turns:3, label});
+      logMsg(S, `${label}: You gain ${amount} temporary Health for 3 turns.`);
+      updateBars(S);
+    }
+    function tickEffects(S){
+      S.effects.forEach(e=>e.turns--);
+      const kept = [];
+      S.effects.forEach(e=>{
+        if (e.turns<=0){
+          if (e.kind==='tempHP'){ S.player.tempHP = Math.max(0, S.player.tempHP - e.value); logMsg(S, `${e.label} fades (-${e.value} temp HP).`); }
+          else if (e.kind==='rogueDebuff'){ S.enemy.debuffMult = Math.max(1.0, S.enemy.debuffMult-0.10); logMsg(S, `Roguery effect ends.`); }
+          else if (e.kind==='talkDebuff'){ S.enemy.debuffMult = Math.max(1.0, S.enemy.debuffMult-0.05); logMsg(S, `Distraction ends.`); }
+          else if (e.kind==='buffStat'){ S.player.stats[e.stat] = Math.max(0, (S.player.stats[e.stat]||0) - e.value); logMsg(S, `${e.label} ends (-${e.value}).`); }
+        } else kept.push(e);
+      });
+      S.effects = kept;
+      updateBars(S); noteEffects(S);
+    }
+    function endTurn(S){ tickEffects(S); S.turn += 1; }
+
+    function checkVictory(S){
+      if (S.enemy.hp<=0){
+        logMsg(S, "The Training Dummy cracks and falls still. Victory!");
+        updateBars(S);
+        document.getElementById('post-victory').style.display = 'block';
+      }
+    }
+
+    // Actions
+    function doAttack(S, {Game}){
+      if (!spend(S,'Stamina',8)) return;
+      const base = S.player.stats.Strength || 0;
+      const dmg = Math.round(base * DMG.Normal * S.enemy.debuffMult);
+      S.enemy.hp = Math.max(0, S.enemy.hp - dmg);
+      logMsg(S, `Attack: You deal ${dmg} damage.`);
+      updateBars(S); checkVictory(S); endTurn(S);
+    }
+    function doBlast(S, {Game}){
+      if (!spend(S,'Mana',12)) return;
+      const base = S.player.stats.Wisdom || 0;
+      const dmg = Math.round(base * DMG.Normal * S.enemy.debuffMult);
+      S.enemy.hp = Math.max(0, S.enemy.hp - dmg);
+      logMsg(S, `Blast: ${dmg} magical damage.`);
+      updateBars(S); checkVictory(S); endTurn(S);
+    }
+    function doEvade(S, {Game}){
+      if (!spend(S,'Stamina',6)) return;
+      let val = S.player.stats.Agility || 0;
+      if ((Game.state.abilities||[]).includes('quick_step')) val = Math.round(val * 1.5);
+      addTempHP(S, val, 'Evade'); endTurn(S);
+    }
+    function doBlock(S, {Game}){
+      if (!spend(S,'Stamina',6)) return;
+      let val = S.player.stats.Constitution || 0;
+      if ((Game.state.abilities||[]).includes('shield_wall')) val = Math.round(val * 1.5);
+      addTempHP(S, val, 'Block'); endTurn(S);
+    }
+    function doRoguery(S){
+      if (!spend(S,'Stamina',8)) return;
+      if (S.effects.some(e=>e.kind==='rogueDebuff')){ logMsg(S,"Roguery: Already active."); return; }
+      S.enemy.debuffMult += 0.10;
+      S.effects.push({target:'enemy', kind:'rogueDebuff', value:0, turns:3, label:'Roguery'});
+      logMsg(S,"Roguery: Enemy takes +10% damage for 3 turns."); endTurn(S);
+    }
+    function doStrategize(S, {Game}, stat){
+      if (!spend(S,'Mana',10)) return;
+      const inc = S.player.stats.Intelligence || 0;
+      S.player.stats[stat] = (S.player.stats[stat]||0) + inc;
+      S.effects.push({target:'player', kind:'buffStat', stat, value:inc, turns:3, label:`Strategize: ${stat}`});
+      logMsg(S, `Strategize: ${stat} increased by ${inc} for 3 turns.`);
+      updateBars(S); endTurn(S);
+    }
+    function useItem(S, _ctx, id){
+      const P = S.player;
+      if (id==='heal_tonic'){ P.hp = Math.min(P.maxHp, P.hp+25); logMsg(S,"You use a Healing Tonic. +25 HP."); }
+      else if (id==='mana_potion'){ P.mp = Math.min(P.maxMp, P.mp+25); logMsg(S,"You drink a Mana Potion. +25 MP."); }
+      else if (id==='stamina_snack'){ P.sp = Math.min(P.maxSp, P.sp+25); logMsg(S,"You munch a Stamina Snack. +25 SP."); }
+      updateBars(S); endTurn(S);
+    }
+    function useAbility(S, {Game}, ab){
+      const cm = ab.cost?.mana||0, cs = ab.cost?.stamina||0;
+      if (!spend(S,'Mana',cm) || !spend(S,'Stamina',cs)) return;
+      if (ab.type==='physical'){
+        const dmg = Math.round((S.player.stats.Strength||0) * (ab.mult||1) * S.enemy.debuffMult);
+        S.enemy.hp = Math.max(0, S.enemy.hp - dmg);
+        logMsg(S, `${ab.name}: ${dmg} physical damage.`);
+      } else if (ab.type==='magical'){
+        const dmg = Math.round((S.player.stats.Wisdom||0) * (ab.mult||1) * S.enemy.debuffMult);
+        S.enemy.hp = Math.max(0, S.enemy.hp - dmg);
+        logMsg(S, `${ab.name}: ${dmg} magical damage.`);
+      } else if (ab.type==='buff'){
+        if (ab.effect==='tempHP_agility'){ addTempHP(S, S.player.stats.Agility||0, ab.name); }
+        if (ab.effect==='tempHP_constitution'){ addTempHP(S, S.player.stats.Constitution||0, ab.name); }
+      } else if (ab.type==='heal'){
+        const amount = ab.amount||20;
+        S.player.hp = Math.min(S.player.maxHp, S.player.hp+amount);
+        logMsg(S, `${ab.name}: Restores ${amount} Health.`);
+      }
+      updateBars(S); checkVictory(S); endTurn(S);
+    }
+
+    const talkOK = ()=> true;
+    function doTalkEncourage(S){
+      if (!talkOK()){ logMsg(S,"You fail to encourage yourself."); endTurn(S); return; }
+      const will = S.player.stats.Will||0, cha = S.player.stats.Charisma||0;
+      const heal = Math.max(10, Math.round((will+cha)/4));
+      S.player.hp = Math.min(S.player.maxHp, S.player.hp + heal);
+      S.player.stats.Will = (S.player.stats.Will||0) + 3;
+      S.effects.push({target:'player', kind:'buffStat', stat:'Will', value:3, turns:3, label:'Encourage Self (Will)'});
+      logMsg(S, `Encourage Self: +${heal} HP and +3 Will for 3 turns.`);
+      updateBars(S); endTurn(S);
+    }
+    function doTalkDistract(S){
+      if (!talkOK()){ logMsg(S,"Your distraction fails."); endTurn(S); return; }
+      S.enemy.debuffMult += 0.05;
+      S.effects.push({target:'enemy', kind:'talkDebuff', value:0, turns:3, label:'Distracted'});
+      logMsg(S, "Distract Opponent: Enemy takes +5% damage for 3 turns."); endTurn(S);
+    }
+    function doTalkTruce(S){ logMsg(S,"Negotiate Truce: The Dummy nods sagely. In real fights, this might end combat."); endTurn(S); }
+
+    function start({Game, Data, UI, CC}){
+      const spec = Data.SPECIES[Game.state.species];
+      const pools = CC.withTraitBonuses(spec.pools, true);
+      const stats = CC.withTraitBonuses(spec.stats, false);
+
+      const S = makeState();
+      S.player.maxHp = S.player.hp = pools.Health;
+      S.player.maxMp = S.player.mp = pools.Mana;
+      S.player.maxSp = S.player.sp = pools.Stamina;
+      S.player.baseStats = {...stats};
+      S.player.stats = {...stats};
+      S.player.tempHP = 0;
+
+      const root = mountUI(UI);
+      UI.qs('#interlude').style.display = 'none';
+      root.style.display = 'block';
+
+      bindUI(S, {Game, Data, UI});
+      updateBars(S);
+      logMsg(S, "A Training Dummy stands before you. It will not attack. Practice your moves.");
+      noteEffects(S);
+      root.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+
+    window.startTutorialFight = start;
+  })();
+  </script>
+
+<!-- 0.05 Add-on: Second Tutorial Encounter (Training Automaton) -->
+<script>
+(function(){
+  // ---- Tiny helpers (UI & DOM) ----
+  const $ = (sel, root=document)=> root.querySelector(sel);
+  const $$ = (sel, root=document)=> Array.from(root.querySelectorAll(sel));
+  const setText = (id, t)=> { const el = document.getElementById(id); if (el) el.textContent = t; };
+
+  // Create a centered card modal (BEM-friendly, no extra CSS required)
+  function modalCard(html){
+    let wrap = document.getElementById('ais-modal');
+    if (!wrap){
+      wrap = document.createElement('div');
+      wrap.id = 'ais-modal';
+      Object.assign(wrap.style, {
+        position:'fixed', inset:'0', display:'grid', placeItems:'center',
+        background:'rgba(0,0,0,.35)', zIndex:'9999'
+      });
+      document.body.appendChild(wrap);
+    }
+    wrap.innerHTML = `<div class="card card--parchment" style="max-width:700px; width:min(92vw,700px);">
+      ${html}
+    </div>`;
+    return wrap;
+  }
+  function closeModal(){ const m = document.getElementById('ais-modal'); if (m) m.remove(); }
+
+  // ---- Hook into the existing dummy tutorial ----
+  const startDummy = window.startTutorialFight; // from 0.04
+  if (!startDummy) { console.warn("[0.05] startTutorialFight not found. Make sure 0.04 combat module is loaded first."); return; }
+
+  // Replace startTutorialFight with a wrapper that changes post-victory flow to Automaton trial
+  window.startTutorialFight = function(ctx){
+    startDummy(ctx);
+    // Change the post-victory button to launch the Automaton trial instead of jumping straight to zones
+    const btn = document.getElementById('continue-after-victory');
+    if (btn){
+      btn.textContent = "Next Trial: Training Automaton";
+      btn.onclick = ()=> { startAutomatonFight(ctx); };
+    }
+  };
+
+  // ---- Second Encounter: Training Automaton ----
+  function startAutomatonFight(ctx){
+    // Build a new combat surface (fresh DOM) to avoid entangling with the first
+    const shell = $('.app__shell');
+    let root = document.getElementById('tutorial-fight-2');
+    if (root) root.remove();
+    root = document.createElement('div');
+    root.id = 'tutorial-fight-2';
+    root.className = 'card card--parchment';
+    root.innerHTML = `
+      <div class="section__title">Trial Two — Training Automaton</div>
+      <div class="text--muted" style="margin:-6px 0 10px;">Calibrated opponent: expects competence. Will strike back.</div>
+      <div class="combat">
+        <div class="layout__stack">
+          <div class="card card--parchment">
+            <div class="grid grid--2">
+              <div>
+                <div class="section__title" style="margin:0 0 8px;">You</div>
+                <div class="combat__bars">
+                  <div class="combat__readout"><span>Health</span><span id="hp2Label">—</span></div>
+                  <div class="bar"><span id="hp2Bar" style="width:100%"></span></div>
+                  <div class="combat__readout"><span>Mana</span><span id="mp2Label">—</span></div>
+                  <div class="bar bar--mana"><span id="mp2Bar" style="width:100%"></span></div>
+                  <div class="combat__readout"><span>Stamina</span><span id="sp2Label">—</span></div>
+                  <div class="bar bar--stamina"><span id="sp2Bar" style="width:100%"></span></div>
+                </div>
+                <div class="text--muted" id="temp2Note" style="margin-top:8px;"></div>
+                <div class="text--muted" id="fx2Note"></div>
+              </div>
+              <div>
+                <div class="section__title" style="margin:0 0 8px;">Training Automaton</div>
+                <div class="combat__bars">
+                  <div class="combat__readout"><span>Health</span><span id="ehp2Label">—</span></div>
+                  <div class="bar"><span id="ehp2Bar" style="width:100%"></span></div>
+                </div>
+                <div class="text--muted" style="margin-top:8px;" id="enemy2Note">
+                  An arcane chassis of brass and steel. Whirring gyros… faint mana hum.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card card--parchment">
+            <div class="section__title" style="margin:0 0 6px;">Combat Log</div>
+            <div class="combat__log" id="log2"></div>
+          </div>
+        </div>
+
+        <div class="card card--parchment layout__stack">
+          <div class="section__title" style="margin:0;">Actions</div>
+          <div class="combat__menu">
+            <button class="btn btn--mini" id="b2-attack">Attack</button>
+            <button class="btn btn--mini" id="b2-evade">Evade</button>
+            <button class="btn btn--mini" id="b2-block">Block</button>
+            <button class="btn btn--mini" id="b2-strat">Strategize</button>
+            <button class="btn btn--mini" id="b2-rogue">Roguery</button>
+            <button class="btn btn--mini" id="b2-blast">Blast</button>
+            <button class="btn btn--mini" id="b2-abilities">Abilities</button>
+            <button class="btn btn--mini" id="b2-items">Items</button>
+            <button class="btn btn--mini" id="b2-talk">Talk</button>
+          </div>
+
+          <div id="p2-abilities" class="panel" style="display:none;">
+            <div class="text--muted">Your Abilities</div>
+            <div id="p2-abilities-buttons" class="layout__stack" style="margin-top:6px;"></div>
+          </div>
+          <div id="p2-items" class="panel" style="display:none;">
+            <div class="text--muted">Items</div>
+            <div id="p2-items-buttons" class="layout__stack" style="margin-top:6px;"></div>
+          </div>
+          <div id="p2-strat" class="panel" style="display:none;">
+            <div class="text--muted">Strategize (3 turns)</div>
+            <div id="p2-strat-buttons" class="layout__stack" style="margin-top:6px;">
+              <button class="btn btn--mini" data-stat="Strength">Inspire Strength</button>
+              <button class="btn btn--mini" data-stat="Intelligence">Sharpen Wits</button>
+              <button class="btn btn--mini" data-stat="Will">Calm Focus</button>
+            </div>
+          </div>
+          <div id="p2-talk" class="panel" style="display:none;">
+            <div class="text--muted">Talk (Will + Charisma)</div>
+            <div id="p2-talk-buttons" class="layout__stack" style="margin-top:6px;">
+              <button class="btn btn--mini" data-talk="encourage">Encourage Self</button>
+              <button class="btn btn--mini" data-talk="distract">Distract Opponent</button>
+              <button class="btn btn--mini" data-talk="truce">Negotiate Truce</button>
+            </div>
+          </div>
+
+          <div id="p2-hints" class="text--muted"></div>
+        </div>
+      </div>
+    `;
+    // Hide previous fight, mount this one under it
+    const prev1 = document.getElementById('tutorial-fight');
+    if (prev1) prev1.style.display = 'none';
+    shell.appendChild(root);
+    root.scrollIntoView({behavior:'smooth', block:'start'});
+
+    // ---------- State ----------
+    const pct = (v, m)=> Math.max(0, Math.min(100, Math.round((v/m)*100)));
+    const DMG = { Weak:.5, Small:.75, Normal:1.0, Moderate:1.25, High:1.5, Extreme:2.0 };
+
+    const spec = ctx.Data.SPECIES[ctx.Game.state.species];
+    const pools = ctx.CC.withTraitBonuses(spec.pools, true);
+    const stats = ctx.CC.withTraitBonuses(spec.stats, false);
+
+    const S = {
+      turn: 1,
+      effects: [], // {target:'player'|'enemy', kind:'tempHP'|'rogueDebuff'|'talkDebuff'|'buffStat'|'slow', value, stat?, turns, label}
+      player: { hp:pools.Health, maxHp:pools.Health, mp:pools.Mana, maxMp:pools.Mana, sp:pools.Stamina, maxSp:pools.Stamina, tempHP:0, stats:{...stats} },
+      enemy:  { name:"Training Automaton", hp: 180, maxHp:180, debuffMult:1.0, slow:0 } // beefier than Dummy
+    };
+
+    // Tutorial inventory & abilities (reuse names)
+    const INVENTORY = [
+      {id:"heal_tonic",  name:"Healing Tonic (+25 HP)"},
+      {id:"mana_potion", name:"Mana Potion (+25 MP)"},
+      {id:"stamina_snack", name:"Stamina Snack (+25 SP)"}
+    ];
+    const ABIL_EXT = [
+      {id:"power_strike", name:"Power Strike", type:"physical", mult:1.00, cost:{stamina:10}},
+      {id:"arcane_bolt", name:"Arcane Bolt", type:"magical", mult:1.00, cost:{mana:14}},
+      {id:"quick_step", name:"Quick Step", type:"buff", effect:"tempHP_agility", cost:{stamina:6}},
+      {id:"healing_touch", name:"Healing Touch", type:"heal", amount:25, cost:{mana:14}},
+      {id:"shield_wall", name:"Shield Wall", type:"buff", effect:"tempHP_constitution", cost:{stamina:6}},
+      {id:"fireball", name:"Fireball", type:"magical", mult:2.0, cost:{mana:22}}
+    ];
+
+    // ---------- UI bind ----------
+    function log(msg){
+      const el = $('#log2'); const row = document.createElement('div');
+      row.textContent = `[Turn ${S.turn}] ${msg}`; el.appendChild(row); el.scrollTop = el.scrollHeight;
+    }
+    function updateBars(){
+      setText('hp2Label', `${S.player.hp + (S.player.tempHP>0?` (+${S.player.tempHP})`:"")}/${S.player.maxHp}`);
+      setText('mp2Label', `${S.player.mp}/${S.player.maxMp}`);
+      setText('sp2Label', `${S.player.sp}/${S.player.maxSp}`);
+      $('#hp2Bar').style.width = pct(S.player.hp, S.player.maxHp) + '%';
+      $('#mp2Bar').style.width = pct(S.player.mp, S.player.maxMp) + '%';
+      $('#sp2Bar').style.width = pct(S.player.sp, S.player.maxSp) + '%';
+      setText('ehp2Label', `${S.enemy.hp}/${S.enemy.maxHp}`);
+      $('#ehp2Bar').style.width = pct(S.enemy.hp, S.enemy.maxHp) + '%';
+      $('#temp2Note').textContent = S.player.tempHP>0 ? `Temporary Health: +${S.player.tempHP}` : "";
+      $('#fx2Note').textContent = S.effects.length ? ("Effects: " + S.effects.map(e=>`${e.label} (${e.turns}t)`).join(", ")) : "";
+    }
+    function spend(kind, n){
+      if (n<=0) return true;
+      const k = kind.toLowerCase();
+      if (k==='mana'){ if (S.player.mp < n){ log("Not enough Mana."); return false; } S.player.mp -= n; return true; }
+      if (k==='stamina'){ if (S.player.sp < n){ log("Not enough Stamina."); return false; } S.player.sp -= n; return true; }
+      return true;
+    }
+    function addTempHP(amount, label){
+      S.player.tempHP += amount;
+      S.effects.push({target:'player', kind:'tempHP', value:amount, turns:3, label});
+      log(`${label}: +${amount} temp HP (3 turns).`);
+    }
+    function tickEffects(){
+      S.effects.forEach(e=>e.turns--);
+      const keep = [];
+      S.effects.forEach(e=>{
+        if (e.turns<=0){
+          if (e.kind==='tempHP'){ S.player.tempHP = Math.max(0, S.player.tempHP - e.value); log(`${e.label} fades (-${e.value} temp HP).`); }
+          if (e.kind==='rogueDebuff'){ S.enemy.debuffMult = Math.max(1.0, S.enemy.debuffMult-0.10); log(`Roguery ends.`); }
+          if (e.kind==='talkDebuff'){ S.enemy.debuffMult = Math.max(1.0, S.enemy.debuffMult-0.05); log(`Distraction ends.`); }
+          if (e.kind==='buffStat'){ S.player.stats[e.stat] = Math.max(0, (S.player.stats[e.stat]||0) - e.value); log(`${e.label} ends (-${e.value}).`); }
+          if (e.kind==='slow'){ S.enemy.slow = Math.max(0, S.enemy.slow-1); log(`Automaton recalibrates; Slow effect lessens.`); }
+        } else keep.push(e);
+      });
+      S.effects = keep;
+      updateBars();
+    }
+
+    // Enemy AI: picks one of 3 moves (weighted)
+    function automatonTurn(){
+      if (S.enemy.hp<=0) return;
+      // If slowed, it "skips" acting this turn (slow is just a 1-turn miss here)
+      if (S.enemy.slow>0){
+        log("Automaton hesitates – servos re-synchronizing.");
+        return;
+      }
+      const roll = Math.random();
+      if (roll < 0.50){
+        // Servo Slam: physical hit (scales vs player CON for tempHP first)
+        const base = Math.max(8, Math.round((30 + 0.6*(S.player.stats.Strength||15))));
+        resolveEnemyDamage(base, "Servo Slam");
+      } else if (roll < 0.85){
+        // Arc Lash: magical
+        const base = Math.max(10, Math.round((32 + 0.65*(S.player.stats.Wisdom||15))));
+        resolveEnemyDamage(base, "Arc Lash");
+      } else {
+        // Suppressive Pulse: small dmg + slow (reduces next enemy actions)
+        const base = Math.max(6, Math.round((22 + 0.4*((S.player.stats.Intelligence||15)))));
+        resolveEnemyDamage(base, "Suppressive Pulse");
+        S.effects.push({target:'enemy', kind:'slow', value:1, turns:1, label:'Slow'});
+        S.enemy.slow += 1;
+        log("You feel pressure in the air — movement patterns disrupted (Slow 1 turn).");
+      }
+    }
+    function resolveEnemyDamage(dmg, label){
+      // Temp HP absorbs first
+      let left = dmg;
+      if (S.player.tempHP>0){
+        const used = Math.min(S.player.tempHP, left);
+        S.player.tempHP -= used; left -= used;
+      }
+      if (left>0) S.player.hp = Math.max(0, S.player.hp - left);
+      log(`Automaton uses ${label}: ${dmg} damage.`); updateBars();
+    }
+
+    function endPlayerAction(){
+      tickEffects(); // player buffs/debuffs tick down first
+      // Enemy acts only if alive
+      if (S.enemy.hp>0){
+        automatonTurn();
+      }
+      S.turn += 1;
+      updateBars();
+      checkEnd();
+    }
+
+    function checkEnd(){
+      if (S.enemy.hp<=0){
+        // WIN
+        const m = modalCard(`
+          <div class="section__title">Trial Two Complete</div>
+          <p>You dismantle the Training Automaton. Gears click to a halt.</p>
+          <p><b>Reward:</b> <span class="badge">Clockwork Core (Unique)</span></p>
+          <div class="actions__footer">
+            <button class="btn" id="to-reincarnation-1">Continue</button>
+          </div>
+        `);
+        $('#to-reincarnation-1', m).onclick = ()=>{ closeModal(); showReincarnation(); };
+      }
+      else if (S.player.hp<=0){
+        // LOSE
+        const m = modalCard(`
+          <div class="section__title">You Fall…</div>
+          <pre class="text--mono" style="white-space:pre-wrap; font-size:16px;">As you feel your strength leave you, your wounds grave and the fire in your soul shrinking to an ember, your body begins to glow. The final blow of the Training Automaton whizzes through the ghostly outline of your body as it - and you - are called to someplace else...</pre>
+          <div class="actions__footer">
+            <button class="btn" id="to-reincarnation-2">Continue</button>
+          </div>
+        `);
+        $('#to-reincarnation-2', m).onclick = ()=>{ closeModal(); showReincarnation(); };
+      }
+    }
+
+    // Reincarnation text (both branches)
+    function showReincarnation(){
+      const m = modalCard(`
+        <div class="section__title">Isekai Navigator</div>
+        <pre class="text--mono" style="white-space:pre-wrap; font-size:16px;">Reincarnation Vessel synchronicity with Core Soul approaching optimal ratio. 
+
+Congratulations! You will soon be dispersed into one of the Dungeon's Initial Levels. 
+
+
+
+
+
+Thank you for your patience. I look forwards to aiding you in the battles to come!</pre>
+        <div class="actions__footer">
+          <button class="btn" id="to-zones">Proceed</button>
+        </div>
+      `);
+      $('#to-zones', m).onclick = ()=>{
+        closeModal();
+        // Hand off to the Zones screen from 0.04 (already defined)
+        if (typeof window.showZones === 'function') {
+          const fight1 = document.getElementById('tutorial-fight');
+          if (fight1) fight1.remove();
+          const fight2 = document.getElementById('tutorial-fight-2');
+          if (fight2) fight2.remove();
+          window.showZones();
+        } else {
+          alert("Hook: Zones not found. In 0.04 this is window.showZones().");
+        }
+      };
+    }
+
+    // ---------- Panel toggles ----------
+    function togglePanel(id){
+      ['p2-abilities','p2-items','p2-strat','p2-talk'].forEach(pid=>{
+        const el = document.getElementById(pid);
+        if (el) el.style.display = (pid===id && el.style.display!=='block') ? 'block' : 'none';
+      });
+    }
+
+    // ---------- Bind buttons ----------
+    // Core actions (mirroring the first tutorial’s structure)
+    $('#b2-attack').onclick = ()=>{
+      if (S.player.sp < 8) { log("Not enough Stamina."); return; }
+      S.player.sp -= 8;
+      const base = S.player.stats.Strength||0;
+      const dmg = Math.round(base * DMG.Normal * S.enemy.debuffMult);
+      S.enemy.hp = Math.max(0, S.enemy.hp - dmg);
+      log(`Attack: ${dmg} damage.`);
+      updateBars(); endPlayerAction();
+    };
+    $('#b2-blast').onclick = ()=>{
+      if (S.player.mp < 12) { log("Not enough Mana."); return; }
+      S.player.mp -= 12;
+      const base = S.player.stats.Wisdom||0;
+      const dmg = Math.round(base * DMG.Normal * S.enemy.debuffMult);
+      S.enemy.hp = Math.max(0, S.enemy.hp - dmg);
+      log(`Blast: ${dmg} magical damage.`);
+      updateBars(); endPlayerAction();
+    };
+    $('#b2-evade').onclick = ()=>{
+      if (S.player.sp < 6) { log("Not enough Stamina."); return; }
+      S.player.sp -= 6;
+      let val = S.player.stats.Agility||0;
+      if ((ctx.Game.state.abilities||[]).includes('quick_step')) val = Math.round(val*1.5);
+      addTempHP(val, 'Evade'); updateBars(); endPlayerAction();
+    };
+    $('#b2-block').onclick = ()=>{
+      if (S.player.sp < 6) { log("Not enough Stamina."); return; }
+      S.player.sp -= 6;
+      let val = S.player.stats.Constitution||0;
+      if ((ctx.Game.state.abilities||[]).includes('shield_wall')) val = Math.round(val*1.5);
+      addTempHP(val, 'Block'); updateBars(); endPlayerAction();
+    };
+    $('#b2-rogue').onclick = ()=>{
+      if (S.player.sp < 8) { log("Not enough Stamina."); return; }
+      S.player.sp -= 8;
+      if (!S.effects.some(e=>e.kind==='rogueDebuff')){
+        S.enemy.debuffMult += 0.10;
+        S.effects.push({target:'enemy', kind:'rogueDebuff', turns:3, label:'Roguery'});
+        log("Roguery: Enemy takes +10% damage for 3 turns.");
+      } else {
+        log("Roguery already active.");
+      }
+      endPlayerAction();
+    };
+    $('#b2-strat').onclick = ()=> togglePanel('p2-strat');
+    $('#p2-strat-buttons').onclick = (e)=>{
+      const btn = e.target.closest('button[data-stat]'); if (!btn) return;
+      if (S.player.mp < 10) { log("Not enough Mana."); return; }
+      S.player.mp -= 10;
+      const stat = btn.getAttribute('data-stat');
+      const inc = S.player.stats.Intelligence||0;
+      S.player.stats[stat] = (S.player.stats[stat]||0) + inc;
+      S.effects.push({target:'player', kind:'buffStat', stat, value:inc, turns:3, label:`Strategize: ${stat}`});
+      log(`Strategize: ${stat} +${inc} (3 turns).`);
+      updateBars(); endPlayerAction();
+    };
+
+    // Abilities panel
+    $('#b2-abilities').onclick = ()=> togglePanel('p2-abilities');
+    const abilWrap = $('#p2-abilities-buttons'); abilWrap.innerHTML = "";
+    (ctx.Game.state.abilities||[]).forEach(id=>{
+      const ab = ABIL_EXT.find(a=>a.id===id);
+      if (!ab) return;
+      const b = document.createElement('button');
+      b.className = 'btn btn--mini';
+      b.textContent = ab.name;
+      b.onclick = ()=>{
+        const cm = ab.cost?.mana||0, cs = ab.cost?.stamina||0;
+        if (S.player.mp < cm) { log("Not enough Mana."); return; }
+        if (S.player.sp < cs) { log("Not enough Stamina."); return; }
+        S.player.mp -= cm; S.player.sp -= cs;
+        if (ab.type==='physical'){
+          const dmg = Math.round((S.player.stats.Strength||0) * (ab.mult||1) * S.enemy.debuffMult);
+          S.enemy.hp = Math.max(0, S.enemy.hp - dmg);
+          log(`${ab.name}: ${dmg} physical damage.`);
+        } else if (ab.type==='magical'){
+          const dmg = Math.round((S.player.stats.Wisdom||0) * (ab.mult||1) * S.enemy.debuffMult);
+          S.enemy.hp = Math.max(0, S.enemy.hp - dmg);
+          log(`${ab.name}: ${dmg} magical damage.`);
+        } else if (ab.type==='buff'){
+          if (ab.effect==='tempHP_agility'){ addTempHP(S.player.stats.Agility||0, ab.name); }
+          if (ab.effect==='tempHP_constitution'){ addTempHP(S.player.stats.Constitution||0, ab.name); }
+        } else if (ab.type==='heal'){
+          const amount = ab.amount||20;
+          S.player.hp = Math.min(S.player.maxHp, S.player.hp+amount);
+          log(`${ab.name}: +${amount} Health.`);
+        }
+        updateBars(); endPlayerAction();
+      };
+      abilWrap.appendChild(b);
+    });
+    $('#p2-hints').textContent = (ctx.Game.state.abilities||[]).length
+      ? "Abilities available: " + (ctx.Game.state.abilities||[]).join(", ")
+      : "";
+
+    // Items panel
+    $('#b2-items').onclick = ()=> togglePanel('p2-items');
+    const itemsWrap = $('#p2-items-buttons'); itemsWrap.innerHTML = "";
+    INVENTORY.forEach(it=>{
+      const b = document.createElement('button');
+      b.className = 'btn btn--mini';
+      b.textContent = it.name;
+      b.onclick = ()=>{
+        if (it.id==='heal_tonic'){ S.player.hp = Math.min(S.player.maxHp, S.player.hp+25); log("Healing Tonic: +25 HP."); }
+        if (it.id==='mana_potion'){ S.player.mp = Math.min(S.player.maxMp, S.player.mp+25); log("Mana Potion: +25 MP."); }
+        if (it.id==='stamina_snack'){ S.player.sp = Math.min(S.player.maxSp, S.player.sp+25); log("Stamina Snack: +25 SP."); }
+        updateBars(); endPlayerAction();
+      };
+      itemsWrap.appendChild(b);
+    });
+
+    // Talk panel
+    $('#b2-talk').onclick = ()=> togglePanel('p2-talk');
+    $('#p2-talk-buttons').onclick = (e)=>{
+      const btn = e.target.closest('button[data-talk]'); if (!btn) return;
+      const k = btn.getAttribute('data-talk');
+      if (k==='encourage'){
+        const will = S.player.stats.Will||0, cha = S.player.stats.Charisma||0;
+        const heal = Math.max(10, Math.round((will+cha)/4));
+        S.player.hp = Math.min(S.player.maxHp, S.player.hp + heal);
+        S.player.stats.Will = (S.player.stats.Will||0) + 3;
+        S.effects.push({target:'player', kind:'buffStat', stat:'Will', value:3, turns:3, label:'Encourage Self (Will)'});
+        log(`Encourage Self: +${heal} HP and +3 Will (3 turns).`);
+      } else if (k==='distract'){
+        if (!S.effects.some(e=>e.kind==='talkDebuff')){
+          S.enemy.debuffMult += 0.05;
+          S.effects.push({target:'enemy', kind:'talkDebuff', turns:3, label:'Distracted'});
+          log("Distract Opponent: Enemy takes +5% damage (3 turns).");
+        } else { log("The Automaton ignores your antics."); }
+      } else if (k==='truce'){
+        log("You gesture for ceasefire. The Automaton stares with a painted smile.");
+      }
+      updateBars(); endPlayerAction();
+    };
+
+    // Start
+    log("The Training Automaton stomps forward. \"ASSESSMENT: ADEQUACY.\"");
+    updateBars();
+  }
+})();
+</script>
+
+
+</body>
+</html>
